@@ -87,7 +87,7 @@ project-management-jira-clone/
 ### 1. Clone or download the project
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/ajinkya029/Project-Management-Jira-Clone.git
 cd project-management-jira-clone
 ```
 
