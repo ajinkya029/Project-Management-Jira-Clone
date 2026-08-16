@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A Jira-inspired project management application built with HTML, CSS and JavaScript.">
+  <title>TaskFlow — Project Management</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div>
+          <strong>TaskFlow</strong>
+          <span>Project Manager</span>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-item active" data-view="board"><span>▦</span> Board</button>
+        <button class="nav-item" data-view="backlog"><span>☷</span> Backlog</button>
+        <button class="nav-item" data-view="projects"><span>▣</span> Projects</button>
+        <button class="nav-item" data-view="team"><span>♙</span> Team</button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-heading">
+          <span>Projects</span>
+          <button id="addProjectBtn" class="icon-btn" title="Add project">+</button>
+        </div>
+        <div id="projectList" class="project-list"></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="themeToggle"><span>◐</span> Toggle theme</button>
+        <button class="nav-item" id="clearDataBtn"><span>⌫</span> Reset demo data</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button id="mobileMenuBtn" class="icon-btn mobile-menu" aria-label="Open menu">☰</button>
+        <div class="breadcrumbs">
+          <span>Projects</span><b>/</b><strong id="breadcrumbProject">Website Redesign</strong>
+        </div>
+        <div class="top-actions">
+          <label class="search-box">
+            <span>⌕</span>
+            <input id="globalSearch" type="search" placeholder="Search tasks...">
+          </label>
+          <button class="icon-btn notification-btn" title="Notifications">♧<i></i></button>
+          <button class="avatar" id="profileBtn">AD</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <div id="toast" class="toast"></div>
+
+        <section id="boardView" class="view active-view">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">PROJECT BOARD</div>
+              <h1 id="projectTitle">Website Redesign</h1>
+              <p id="projectDescription">Design and launch the next version of the company website.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="btn btn-secondary" id="filterBtn">⚲ Filter</button>
+              <button class="btn btn-primary" id="newTaskBtn">+ New task</button>
+            </div>
+          </div>
+
+          <div id="filterPanel" class="filter-panel hidden">
+            <select id="priorityFilter">
+              <option value="all">All priorities</option>
+              <option value="highest">Highest</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <select id="assigneeFilter">
+              <option value="all">All assignees</option>
+            </select>
+            <button id="clearFilters" class="btn btn-secondary">Clear</button>
+          </div>
+
+          <div class="board-meta">
+            <div class="members" id="memberStack"></div>
+            <span id="taskCountLabel"></span>
+          </div>
+
+          <div class="board" id="board">
+            <section class="kanban-column" data-status="todo">
+              <div class="column-header">
+                <div><span class="status-dot todo"></span><strong>To Do</strong><span class="count" data-count="todo">0</span></div>
+                <button class="icon-btn add-column-task" data-status="todo">+</button>
+              </div>
+              <div class="task-list" data-dropzone="todo"></div>
+            </section>
+
+            <section class="kanban-column" data-status="inprogress">
+              <div class="column-header">
+                <div><span class="status-dot progress"></span><strong>In Progress</strong><span class="count" data-count="inprogress">0</span></div>
+                <button class="icon-btn add-column-task" data-status="inprogress">+</button>
+              </div>
+              <div class="task-list" data-dropzone="inprogress"></div>
+            </section>
+
+            <section class="kanban-column" data-status="review">
+              <div class="column-header">
+                <div><span class="status-dot review"></span><strong>Review</strong><span class="count" data-count="review">0</span></div>
+                <button class="icon-btn add-column-task" data-status="review">+</button>
+              </div>
+              <div class="task-list" data-dropzone="review"></div>
+            </section>
+
+            <section class="kanban-column" data-status="done">
+              <div class="column-header">
+                <div><span class="status-dot done"></span><strong>Done</strong><span class="count" data-count="done">0</span></div>
+                <button class="icon-btn add-column-task" data-status="done">+</button>
+              </div>
+              <div class="task-list" data-dropzone="done"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="backlogView" class="view">
+          <div class="page-heading">
+            <div><div class="eyebrow">BACKLOG</div><h1>Product Backlog</h1><p>Prioritize and organize upcoming work.</p></div>
+            <button class="btn btn-primary" id="backlogTaskBtn">+ Add task</button>
+          </div>
+          <div class="backlog-table-wrap">
+            <table class="backlog-table">
+              <thead><tr><th>Task</th><th>Priority</th><th>Assignee</th><th>Status</th><th>Due</th></tr></thead>
+              <tbody id="backlogBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="projectsView" class="view">
+          <div class="page-heading">
+            <div><div class="eyebrow">WORKSPACES</div><h1>Projects</h1><p>Manage your projects and their progress.</p></div>
+            <button class="btn btn-primary" id="projectsNewBtn">+ New project</button>
+          </div>
+          <div class="project-cards" id="projectCards"></div>
+        </section>
+
+        <section id="teamView" class="view">
+          <div class="page-heading">
+            <div><div class="eyebrow">PEOPLE</div><h1>Team</h1><p>See who's working on the project.</p></div>
+          </div>
+          <div class="team-grid" id="teamGrid"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="taskModal">
+    <div class="modal">
+      <div class="modal-header"><div><span class="eyebrow">TASK</span><h2 id="taskModalTitle">Create task</h2></div><button class="icon-btn close-modal">×</button></div>
+      <form id="taskForm">
+        <input type="hidden" id="taskId">
+        <label>Task title<input id="taskTitle" required maxlength="100" placeholder="e.g. Create landing page"></label>
+        <label>Description<textarea id="taskDescription" rows="4" placeholder="Describe the task..."></textarea></label>
+        <div class="form-grid">
+          <label>Status
+            <select id="taskStatus"><option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="review">Review</option><option value="done">Done</option></select>
+          </label>
+          <label>Priority
+            <select id="taskPriority"><option value="highest">Highest</option><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select>
+          </label>
+        </div>
+        <div class="form-grid">
+          <label>Assignee<select id="taskAssignee"></select></label>
+          <label>Due date<input type="date" id="taskDue"></label>
+        </div>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary close-modal">Cancel</button><button class="btn btn-primary" type="submit">Save task</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="projectModal">
+    <div class="modal small-modal">
+      <div class="modal-header"><div><span class="eyebrow">PROJECT</span><h2>Create project</h2></div><button class="icon-btn close-project-modal">×</button></div>
+      <form id="projectForm">
+        <label>Project name<input id="projectName" required maxlength="50" placeholder="e.g. Mobile App"></label>
+        <label>Description<textarea id="projectDesc" rows="4" placeholder="What is this project about?"></textarea></label>
+        <div class="modal-actions"><button type="button" class="btn btn-secondary close-project-modal">Cancel</button><button class="btn btn-primary">Create project</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="profileModal">
+    <div class="modal small-modal">
+      <div class="modal-header"><div><span class="eyebrow">PROFILE</span><h2>Account</h2></div><button class="icon-btn close-profile-modal">×</button></div>
+      <div class="profile-card"><div class="profile-avatar">AD</div><h3>Ajinkya Dhatrak</h3><p>Product Developer</p></div>
+      <button class="btn btn-secondary full-width close-profile-modal">Close</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
